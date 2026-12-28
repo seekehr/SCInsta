@@ -15,19 +15,41 @@ workflows:
           set -e
 
           cd "$CM_BUILD_DIR"
+          mkdir -p packages
+
+          # Set up Python
+          python3 -m venv "$HOME/scinsta-venv"
+          source "$HOME/scinsta-venv/bin/activate"
+
+          # Download Instagram IPA from Google Drive
+          python -m pip install gdown
+
+          gdown "$INSTAGRAM_URL" \
+            -O packages/com.burbn.instagram.ipa
+
+          # Validate downloaded IPA
+          echo "Validating Instagram IPA..."
+          ls -lh packages/com.burbn.instagram.ipa
+          unzip -tq packages/com.burbn.instagram.ipa
+
+          # Initialize submodules
           git submodule update --init --recursive
 
+          # Install dependencies
           brew install ldid dpkg make
 
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
           export THEOS="$HOME/theos"
 
+          # Install Theos
           git clone --recursive https://github.com/theos/theos.git "$THEOS"
 
+          # Pin Logos to working version
           git -C "$THEOS/vendor/logos" fetch --depth=1 origin a62370066a97e36d59b200a9fa10c5091f5e8972
 
           git -C "$THEOS/vendor/logos" checkout a62370066a97e36d59b200a9fa10c5091f5e8972
 
+          # Download iOS SDK
           git clone --depth=1 --filter=tree:0 --no-checkout https://github.com/xybp888/iOS-SDKs/ "$HOME/iOS-SDKs"
 
           cd "$HOME/iOS-SDKs"
@@ -38,14 +60,8 @@ workflows:
           mv iPhoneOS16.2.sdk "$THEOS/sdks/"
 
           cd "$CM_BUILD_DIR"
-          mkdir -p packages
 
-          curl -fsSL "$INSTAGRAM_URL" \
-            -o packages/com.burbn.instagram.ipa
-
-          python3 -m venv "$HOME/scinsta-venv"
-          source "$HOME/scinsta-venv/bin/activate"
-
+          # Install IPA packaging dependencies
           python -m pip install --force-reinstall \
             https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
 
@@ -56,8 +72,10 @@ workflows:
           chmod +x ipapatch
           export PATH="$CM_BUILD_DIR:$PATH"
 
+          # Build SCInsta IPA
           bash build.sh sideload
 
+          # Rename output
           VERSION=$(awk '/Version:/ {print $2}' control)
 
           mv packages/SCInsta-sideloaded.ipa \

@@ -55,3 +55,5 @@ livecontainer
 
 src/**/wip.x
 src/**/wip.xm
+config.bat
+node_modules

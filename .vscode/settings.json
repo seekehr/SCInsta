@@ -1,19 +1,27 @@
 {
-    "editor.tabSize": 4,
-    "editor.insertSpaces": true,
-    "editor.trimAutoWhitespace": true,
-    "editor.formatOnSave": false,
-    "files.associations": {
-        "*.x": "logos",
-        "*.xi": "logos",
-        "*.xm": "logos",
-        "*.xmi": "logos",
-        "*.m": "objective-c",
-        "*.h": "objective-c"
-    },
-
-    "search.exclude": {
-        "modules/": true,
-        "dumps/": true
-    }
+  "editor.tabSize": 4,
+  "editor.insertSpaces": true,
+  "editor.trimAutoWhitespace": true,
+  "editor.formatOnSave": false,
+  "files.associations": {
+    "*.x": "logos",
+    "*.xi": "logos",
+    "*.xm": "logos",
+    "*.xmi": "logos",
+    "*.m": "objective-c",
+    "*.h": "objective-c"
+  },
+  "search.exclude": {
+    "modules/": true,
+    "dumps/": true
+  },
+  "task.allowAutomaticTasks": true,
+  "debug.openDebug": "neverOpen",
+  "terminal.integrated.inheritEnv": false,
+  "tasks": {
+    "label": "lint on open",
+    "type": "shell",
+    "command": "npm run lint",
+    "runOn": "folderOpen"
+  }
 }
